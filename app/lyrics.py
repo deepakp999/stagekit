@@ -8,7 +8,7 @@ Sources, in the order worth trying:
 
 Stored as <song dir>/lyrics.json: {"source", "lines": [{"t", "text", "words"?: [{"t", "w"}]}]}.
 """
-from app.audiofile import resolve
+from .audiofile import resolve
 import json
 import logging
 import os

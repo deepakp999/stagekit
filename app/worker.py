@@ -3,7 +3,7 @@
 One job at a time. Separation is CPU-heavy, so running songs in parallel on a
 4-core VM would only make every song slower.
 """
-from app.audiofile import resolve
+from .audiofile import resolve
 import glob
 import logging
 import os

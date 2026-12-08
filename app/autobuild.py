@@ -9,7 +9,7 @@
 
 Everything is a suggestion the player can change before sending to the MODX.
 """
-from app.audiofile import resolve
+from .audiofile import resolve
 import json
 import math
 import os
@@ -313,7 +313,7 @@ def tone_features(song_dir):
 
     stems = os.path.join(song_dir, "stems")
     for name in ("other.wav", "instrumental.wav"):
-        path = os.path.join(stems, name)
+        path = resolve(os.path.join(stems, name))
         if os.path.exists(path):
             break
     else:

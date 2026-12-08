@@ -4,7 +4,7 @@ Uses ffmpeg's Rubber Band filter. Much lighter than separation: about 30 s of CP
 5-minute song, run three at a time, so a key change is ready in roughly a minute on the 4-core VM.
 Results are cached per key in <song>/preview/key<+n>/ and reused.
 """
-from app.audiofile import resolve
+from .audiofile import resolve
 import json
 import logging
 import os
