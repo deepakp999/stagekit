@@ -9,6 +9,7 @@
 
 Everything is a suggestion the player can change before sending to the MODX.
 """
+from app.audiofile import resolve
 import json
 import math
 import os
@@ -316,7 +317,7 @@ def tone_features(song_dir):
         if os.path.exists(path):
             break
     else:
-        path = os.path.join(song_dir, "original.wav")
+        path = resolve(os.path.join(song_dir, "original.wav"))
     try:
         y, sr = librosa.load(path, sr=SR, mono=True, duration=180)
     except Exception:
@@ -338,8 +339,8 @@ def tone_features(song_dir):
 
 def recommend(song_dir, card, feel=""):
     stems = os.path.join(song_dir, "stems")
-    drums = os.path.join(stems, "drums.wav")
-    wav = os.path.join(song_dir, "original.wav")
+    drums = resolve(os.path.join(stems, "drums.wav"))
+    wav = resolve(os.path.join(song_dir, "original.wav"))
     meter = card.get("meter") or "4/4"
     bpm = card.get("bpm") or (card.get("detected") or {}).get("bpm")
     groove = groove_features(drums if os.path.exists(drums) else wav, bpm)
