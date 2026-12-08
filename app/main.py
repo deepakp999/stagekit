@@ -13,6 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from . import auth as auth_mod
+from .audiofile import resolve
 from . import ai, autobuild, db, jam, lyrics, modx, pitch, worker
 
 STATIC_DIR = os.path.join(os.path.dirname(__file__), "..", "web")
@@ -225,7 +226,7 @@ def song_autobuild(sid: str, body: AutoBody):
     cache = card.get("auto_cache")
     meter = card.get("meter") or "4/4"
     bpm = card.get("bpm") or (card.get("detected") or {}).get("bpm")
-    has_drums = os.path.exists(os.path.join(d, "stems", "drums.wav"))
+    has_drums = os.path.exists(resolve(os.path.join(d, "stems", "drums.wav")))
     if body.refresh or not cache or cache.get("meter") != meter or cache.get("drums") != has_drums:
         r = _plain(autobuild.recommend(d, card, body.feel))
         cache = {"meter": meter, "drums": has_drums, "groove": r["groove"], "sections": r["sections"], "tone": r.get("tone")}
@@ -255,7 +256,7 @@ def chords(sid: str):
         raise HTTPException(404, "No chords yet")
     with open(p) as f:
         chords = json.load(f)
-    bass = os.path.join(d, "stems", "bass.wav")
+    bass = resolve(os.path.join(d, "stems", "bass.wav"))
     flag = os.path.join(d, "chords.bass")
     if os.path.exists(bass) and not os.path.exists(flag):   # songs made before slash-chord detection
         try:
@@ -412,10 +413,11 @@ def _fname(sid, name, ext):
 def stem_wav(sid: str, name: str):
     name = _safe_stem(name)
     d = db.song_dir(sid)
-    p = os.path.join(d, "original.wav" if name == "original" else f"stems/{name}.wav")
+    p = resolve(os.path.join(d, "original.wav" if name == "original" else f"stems/{name}.wav"))
     if not os.path.exists(p):
         raise HTTPException(404, "Not ready")
-    return FileResponse(p, media_type="audio/wav", filename=_fname(sid, name, "wav"))
+    ext = "flac" if p.endswith(".flac") else "wav"
+    return FileResponse(p, media_type=f"audio/{ext}", filename=_fname(sid, name, ext))
 
 
 @app.get("/api/songs/{sid}/stem/{name}.mp3", dependencies=[Depends(auth)])

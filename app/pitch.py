@@ -4,6 +4,7 @@ Uses ffmpeg's Rubber Band filter. Much lighter than separation: about 30 s of CP
 5-minute song, run three at a time, so a key change is ready in roughly a minute on the 4-core VM.
 Results are cached per key in <song>/preview/key<+n>/ and reused.
 """
+from .audiofile import resolve
 import json
 import logging
 import os
@@ -65,7 +66,7 @@ def _filter(n, name):
 
 def _source(sid, name):
     d = db.song_dir(sid)
-    wav = os.path.join(d, "original.wav" if name == "original" else f"stems/{name}.wav")
+    wav = resolve(os.path.join(d, "original.wav" if name == "original" else f"stems/{name}.wav"))
     if os.path.exists(wav):
         return wav
     mp3 = os.path.join(d, "preview", f"{name}.mp3")

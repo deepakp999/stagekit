@@ -8,6 +8,7 @@ Sources, in the order worth trying:
 
 Stored as <song dir>/lyrics.json: {"source", "lines": [{"t", "text", "words"?: [{"t", "w"}]}]}.
 """
+from .audiofile import resolve
 import json
 import logging
 import os
@@ -154,9 +155,9 @@ def fetch(sid, source, query="", language=""):
             if not _lock.acquire(blocking=False):
                 raise RuntimeError("Another song is being transcribed; try again in a few minutes.")
             try:
-                audio = os.path.join(d, "stems", "vocals.wav")
+                audio = resolve(os.path.join(d, "stems", "vocals.wav"))
                 if not os.path.exists(audio):
-                    audio = os.path.join(d, "original.wav")
+                    audio = resolve(os.path.join(d, "original.wav"))
                 _job(sid, status="running", message=f"Transcribing the vocals (Whisper {LYRICS_MODEL}, a few minutes; "
                                                     "the first run also downloads the model)…")
                 lines, lang = transcribe(audio, language)

@@ -1255,7 +1255,7 @@ async function songView(sid) {
       <div class="grid2" style="margin-top:14px">
         <div>
           ${s.status === "ready" ? `<div class="panel"><div class="row" style="margin-bottom:6px"><b class="grow">${s.quick ? "Player" : "Stems"}</b>
-            ${s.quick ? `<button class="btn sm" id="mkstems">Make stems</button>` : `<a class="btn sm" href="api/songs/${s.id}/stems.zip?format=mp3">All MP3 (zip)</a><a class="btn sm" href="api/songs/${s.id}/stems.zip">All WAV</a>`}</div><div id="mixer"></div></div>` : ""}
+            ${s.quick ? `<button class="btn sm" id="mkstems">Make stems</button>` : `<a class="btn sm" href="api/songs/${s.id}/stems.zip?format=mp3">All MP3 (zip)</a>`}</div><div id="mixer"></div></div>` : ""}
           ${s.has_chords ? `<div class="panel" style="margin-top:14px" id="chordp">
             <div class="row"><b class="grow">Chords <span class="muted small">· approximate</span></b>
               <span class="tp"><button class="btn sm" id="tpd" aria-label="Transpose down">−</button><span id="tpv"></span><button class="btn sm" id="tpu" aria-label="Transpose up">+</button></span></div>

@@ -3,6 +3,7 @@
 One job at a time. Separation is CPU-heavy, so running songs in parallel on a
 4-core VM would only make every song slower.
 """
+from .audiofile import resolve
 import glob
 import logging
 import os
@@ -161,10 +162,10 @@ def previews(sid, d, stem_dir):
     pdir = os.path.join(d, "preview")
     os.makedirs(pdir, exist_ok=True)
     for name in (STEMS if stem_dir else []):
-        src = os.path.join(stem_dir, f"{name}.wav")
+        src = resolve(os.path.join(stem_dir, f"{name}.wav"))
         if os.path.exists(src):
             _ffmpeg("-i", src, "-codec:a", "libmp3lame", "-b:a", "192k", os.path.join(pdir, f"{name}.mp3"))
-    _ffmpeg("-i", os.path.join(d, "original.wav"), "-codec:a", "libmp3lame", "-b:a", "192k",
+    _ffmpeg("-i", resolve(os.path.join(d, "original.wav")), "-codec:a", "libmp3lame", "-b:a", "192k",
             os.path.join(pdir, "original.mp3"))
 
 
@@ -172,7 +173,7 @@ def run_job(sid):
     song = db.get_song(sid)
     d = db.song_dir(sid)
     os.makedirs(d, exist_ok=True)
-    wav = os.path.join(d, "original.wav")
+    wav = resolve(os.path.join(d, "original.wav"))
     try:
         if song["source"] == "youtube" and not os.path.exists(wav):
             _set(sid, status="downloading", stage="Downloading", progress=0.01)
@@ -196,7 +197,7 @@ def run_job(sid):
         _set(sid, status="analysing", stage="Detecting key and tempo", progress=0.8)
         card = db.get_song(sid)["card"]
         try:
-            det = analyse(wav, os.path.join(stem_dir, "drums.wav") if stem_dir else None)
+            det = analyse(wav, resolve(os.path.join(stem_dir, "drums.wav")) if stem_dir else None)
             card["detected"] = det
             if not card.get("key"):
                 card["key"] = det["key"]
@@ -209,11 +210,11 @@ def run_job(sid):
         _set(sid, stage="Detecting chords", progress=0.85)
         try:
             # The instrumental stem has no vocal melody, so chords come out cleaner.
-            src_c = os.path.join(stem_dir, "instrumental.wav") if stem_dir else wav
+            src_c = resolve(os.path.join(stem_dir, "instrumental.wav")) if stem_dir else wav
             if not os.path.exists(src_c):
                 src_c = wav
             chords = detect_chords(src_c)
-            bass_wav = os.path.join(stem_dir, "bass.wav") if stem_dir else None
+            bass_wav = resolve(os.path.join(stem_dir, "bass.wav")) if stem_dir else None
             if bass_wav and os.path.exists(bass_wav):
                 try:  # bass movement -> slash chords (C/B, Am/G)
                     chords = add_slash_bass(chords, bass_wav)
